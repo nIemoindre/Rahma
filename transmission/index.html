@@ -3,109 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111a33">
 <title>Transmission privée</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: tendre, mystérieux, sobre — un rendez-vous chaque mardi à 17h02
-   IDEA: un poste de réception secret qui capte, semaine après semaine, les morceaux d'une photo
-   PICTURE: la grille des 9 transmissions qui se remplit de vrais fragments
-   COLOUR and TYPE: nuit bleu-encre, menthe pour ce qui est reçu, rose poudré pour l'émotion ; crème à la fin ; Cormorant + Jost
-   LAYOUT: une colonne centrée, un écran à la fois */
-:root{color-scheme:dark;--bg:#0a0f17;--card:#0e1520;--ink:#eef0f6;--soft:#8f9ab0;--ok:#7fe0bf;--acc:#f2c4c9;--line:rgba(255,255,255,.1)}
+/* VOICE: une correspondance secrète, tendre et précise — peu de mots, chaque détail soigné
+   IDEA: le courrier par avion : enveloppe scellée, album de timbres oblitérés, carte postale finale
+   PICTURE: les timbres dentelés qui se remplissent de vrais fragments, tamponnés à leur date
+   COLOUR and TYPE: nuit d'encre, papier vergé, rouge et bleu « par avion » ; Instrument Serif, Instrument Sans, Plex Mono pour les tampons
+   LAYOUT: une colonne de 560px, objets papier posés sur la nuit, un écran à la fois */
+:root{
+  --night:#111a33;--night2:#1a2650;--paper:#f6f1e6;--paper2:#ece4d4;--ink:#1d2442;--mute:#6f7389;
+  --red:#cf3f3a;--blue:#2b58a6;--gold:#e2bd6b;--sig:#f2d48a;--line:rgba(29,36,66,.14);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:dark;
+}
 *{box-sizing:border-box;min-width:0}
-html,body{min-height:100%}
-html{background:var(--bg)}html:has(body.cream){background:#f4efe6}
-body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#121b2a,var(--bg) 70%) fixed;color:var(--ink);font:300 16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;transition:background 1.6s}
-body.cream{background:#f4efe6;color:#3d342e}
-main{max-width:560px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16px 40px}
-.scr{display:none;flex-direction:column;align-items:center;gap:20px;text-align:center;animation:in .8s ease both}
+html{background:var(--night)}
+html:has(body.dawn){background:#efe2d6}
+body{margin:0;min-height:100vh;color:#e8ebf4;font:400 16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(90% 60% at 50% -10%,var(--night2),transparent 70%),var(--grain),var(--night);transition:background 1.8s}
+body.dawn{color:var(--ink);background:radial-gradient(90% 60% at 50% 0%,#fbefe4,transparent 70%),var(--grain),#efe2d6}
+main{max-width:560px;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 16px 48px}
+.scr{display:none;flex-direction:column;align-items:center;gap:22px;text-align:center;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
 .scr.on{display:flex}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.card{width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.tag{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:8px;justify-content:center}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:blink 1.6s infinite}
-@keyframes blink{50%{opacity:.25}}
-h1,h2,.voice{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,8vw,44px);line-height:1.05}
-h2{font-size:clamp(24px,6vw,30px);line-height:1.15}
-.voice{font-size:clamp(20px,4.8vw,24px);line-height:1.35;font-style:italic;color:#dde2ec}
-.small{font-size:13px;color:var(--soft)}
-.ok{color:var(--ok);min-height:24px;font-size:15px}
-.err{color:var(--acc);min-height:20px;font-size:14px}
-.btn{font:500 16px Jost,sans-serif;color:#0b1a16;background:var(--ok);border:0;border-radius:999px;padding:13px 26px;min-height:48px;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--soft);border:1px solid var(--line);font-weight:400;font-size:14px;min-height:44px;padding:10px 18px}
-.btn:disabled{opacity:.4}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.test{position:sticky;top:0;z-index:5;background:#3b2a12;color:#ffd79a;font-size:13px;padding:8px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-.test button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:8px;padding:4px 10px;cursor:pointer}
-/* code */
-.code{display:flex;gap:7px;justify-content:center}
-.code input{width:44px;height:56px;text-align:center;font:400 26px "Cormorant Garamond",serif;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px}
-.code.six input:nth-child(2),.code.six input:nth-child(4){margin-right:9px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(40px,10vw,54px);line-height:1}
+h2{font-size:clamp(27px,6.6vw,34px);line-height:1.08}
+.it{font-style:italic}
+.lede{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:clamp(21px,5vw,24px);line-height:1.3;margin:0;text-wrap:balance}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;letter-spacing:.04em}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:#aab1c9;font-size:14px}
+.eyebrow svg{width:22px;height:14px}
+.muted{color:var(--mute)}
+.btn{font:600 16px "Instrument Sans",sans-serif;color:#fff;background:var(--red);border:0;border-radius:999px;padding:14px 28px;min-height:50px;cursor:pointer;box-shadow:0 8px 22px rgba(207,63,58,.32);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(207,63,58,.38)}
+.btn.ghost{background:transparent;color:inherit;opacity:.75;box-shadow:none;border:1px solid currentColor;font-weight:500;font-size:14px;min-height:44px;padding:10px 20px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.test{position:sticky;top:8px;z-index:5;background:#2d2410;color:#f3d79c;font-size:13px;padding:8px 12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;border:1px solid rgba(243,215,156,.25)}
+.test button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:8px;padding:5px 10px;cursor:pointer}
+
+/* papier */
+.paper{width:100%;background:var(--grain),var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 24px 60px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25);padding:26px 20px;position:relative}
+.airmail{border:9px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--red) 0 12px,var(--paper) 12px 19px,var(--blue) 19px 31px,var(--paper) 31px 38px) 9;border-radius:0}
+
+/* enveloppe */
+.env{display:flex;flex-direction:column;gap:18px;text-align:left}
+.env .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.label{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);border-radius:4px;padding:5px 9px 4px;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.06em;line-height:1.25}
+.label b{display:block;font-weight:500;color:var(--red)}
+.to{font-family:"Instrument Serif",serif;font-size:30px;line-height:1.1}
+.to small{display:block;font:400 13px "Instrument Sans",sans-serif;color:var(--mute);margin-bottom:2px}
+.seal{width:66px;height:66px;flex:none;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.85);background:radial-gradient(circle at 35% 30%,#e0605a,#a62a27 60%,#7e1d1b);box-shadow:inset 0 -3px 6px rgba(0,0,0,.3),inset 0 2px 4px rgba(255,255,255,.25),0 4px 10px rgba(80,10,10,.35);transform:rotate(-8deg);transition:transform .8s,opacity .8s}
+.seal svg{width:30px;height:30px}
+.seal.broken{transform:rotate(18deg) scale(.6);opacity:0}
+.rule{height:1px;background:var(--line);margin:2px 0}
+.code{display:flex;gap:6px;justify-content:center}
+.code input{width:42px;height:54px;text-align:center;font:500 24px "IBM Plex Mono",monospace;color:var(--ink);background:#fffdf8;border:1px solid rgba(29,36,66,.22);border-radius:8px;box-shadow:inset 0 2px 3px rgba(29,36,66,.06);caret-color:var(--red)}
+.code input.okd{border-color:var(--blue);color:var(--blue)}
+.dial{display:flex;justify-content:center;gap:14px}
+.dial>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dial span{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--mute)}
+.err{color:var(--red);min-height:20px;font-size:14px;text-align:center}
 .shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-/* dashboard */
-.next b{display:block;font:400 30px Jost,sans-serif;color:var(--ok);font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.prog{width:100%;display:flex;justify-content:space-between;font-size:14px}
-.prog b{color:var(--ok);font-weight:500}
-.bar{width:100%;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok);transition:width .6s}
-.grid{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.tile{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:#111a26;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:400 13px Jost,sans-serif;padding:6px;background-size:cover;background-position:center;position:relative}
-.tile svg{width:20px;height:20px}
-.tile.live{border-color:var(--ok);color:var(--ok);background:#12302a;cursor:pointer;animation:glow 2s infinite}
-@keyframes glow{50%{box-shadow:0 0 0 5px rgba(127,224,191,.12)}}
-.tile.done{cursor:pointer;border-color:rgba(127,224,191,.5)}
-.tile.done span{position:absolute;left:6px;bottom:6px;background:rgba(10,15,23,.75);color:var(--ok);border-radius:6px;padding:1px 6px;font-size:12px}
-.tile small{font-size:12px}
-/* games */
-.scope{width:100%;height:160px;border:1px solid var(--line);border-radius:14px;background:repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.04) 39px 40px),repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.04) 31px 32px),#070b11;position:relative;overflow:hidden}
+
+/* panneau des départs */
+.board-dep{display:flex;justify-content:center;gap:6px}
+.board-dep div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.board-dep b{min-width:56px;padding:9px 6px;border-radius:6px;background:linear-gradient(#1b2547 50%,#16203f 50%);color:#f3e9cf;font:500 26px "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 8px rgba(0,0,0,.25);position:relative}
+.board-dep b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}
+.board-dep span{font-size:12px;color:var(--mute)}
+.album-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:4px 0 14px;text-align:left}
+.album-h b{font:500 13px "IBM Plex Mono",monospace;color:var(--blue)}
+.meter{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.meter i{display:block;height:100%;background:var(--blue)}
+
+/* timbres */
+.album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}
+@media(max-width:480px){.album{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.slot{position:relative;border:0;background:none;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px}
+.slot .no{font:500 11.5px "IBM Plex Mono",monospace;color:var(--mute)}
+.hole{width:100%;aspect-ratio:1;border-radius:3px;border:1.5px dashed rgba(29,36,66,.22);display:grid;place-items:center;color:rgba(29,36,66,.35)}
+.hole svg{width:18px;height:18px}
+.slot.live{cursor:pointer}
+.slot.live .hole{border:1.5px solid var(--red);color:var(--red);background:rgba(207,63,58,.06);animation:call 2.2s ease-in-out infinite}
+.slot.live .no{color:var(--red);font-weight:500}
+@keyframes call{50%{box-shadow:0 0 0 6px rgba(207,63,58,.1)}}
+.stamp{--r:3.5px;display:block;width:100%;aspect-ratio:1;padding:6px;background:#fffdf8;filter:drop-shadow(0 2px 3px rgba(29,36,66,.25));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,radial-gradient(var(--r) at var(--r) var(--r),#0000 96%,#000) calc(-1*var(--r)) calc(-1*var(--r))/calc(var(--r)*3) calc(var(--r)*3) round;
+  mask:linear-gradient(#000 0 0) content-box,radial-gradient(var(--r) at var(--r) var(--r),#0000 96%,#000) calc(-1*var(--r)) calc(-1*var(--r))/calc(var(--r)*3) calc(var(--r)*3) round}
+.stamp i{display:block;width:100%;height:100%;background-size:cover;background-position:center}
+.slot.got{cursor:pointer}
+.slot.got .pm{position:absolute;width:46%;right:-4%;top:-6%;transform:rotate(-14deg);color:rgba(29,36,66,.5);pointer-events:none;mix-blend-mode:multiply}
+.slot.got:active .stamp{opacity:.85}
+
+/* récepteur (épreuves) */
+.rcv{width:100%;border-radius:22px;padding:20px 16px;background:linear-gradient(180deg,#1d2850,#141d3b);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;gap:16px}
+.plate{display:flex;justify-content:space-between;width:100%;font:500 12px "IBM Plex Mono",monospace;color:#8f98b8;letter-spacing:.05em}
+.plate i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sig);margin-right:7px;box-shadow:0 0 8px var(--sig);vertical-align:1px}
+.scope{width:100%;height:160px;border-radius:12px;background:repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.05) 39px 40px),repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.05) 31px 32px),#0b1126;box-shadow:inset 0 2px 10px rgba(0,0,0,.6);position:relative;overflow:hidden}
 .scope svg{position:absolute;inset:0;width:100%;height:100%}
-.sl{width:100%;text-align:left;font-size:14px;color:var(--soft)}
+.sl{width:100%;text-align:left;font-size:14px;color:#aab1c9}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;cursor:pointer;display:block}
-input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:3px}
-input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:3px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11.5px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px rgba(127,224,191,.5)}
-input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--ok)}
-.x-clues{width:100%;display:flex;flex-direction:column;gap:8px}
-.clue{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.clue .d{display:flex;gap:4px;flex:none}
-.clue .d i{font-style:normal;width:28px;height:34px;display:grid;place-items:center;border-radius:6px;background:#162232;font:500 18px Jost,sans-serif;color:var(--ink)}
-.clue p{margin:0;font-size:14px;line-height:1.35}
-.rgb{width:min(100%,320px);aspect-ratio:1;background:#000;border-radius:14px;position:relative;overflow:hidden;isolation:isolate}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:rgba(255,255,255,.12);border-radius:4px}
+input[type=range]::-moz-range-track{height:4px;background:rgba(255,255,255,.12);border-radius:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#d9dfef);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#e6eaf5}
+.bar{width:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sig);transition:width .15s}
+.ok{color:var(--sig);min-height:24px;font-size:15px;font-weight:500}
+.small{font-size:14px;color:#aab1c9}
+.rcv .code input{background:#0f1730;color:#f3e9cf;border-color:rgba(255,255,255,.14)}
+.rcv .err{color:#ff9a8b}
+.rgb{width:min(100%,320px);aspect-ratio:1;background:#000;border-radius:12px;position:relative;overflow:hidden;isolation:isolate}
 .rgb div{position:absolute;inset:0;mix-blend-mode:screen}
 .rgb svg{width:100%;height:100%}
 .pads{width:min(100%,300px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.pad{aspect-ratio:1;border-radius:22px;border:1px solid var(--line);cursor:pointer;opacity:.32;transition:opacity .15s,transform .15s,box-shadow .15s}
+.pad{aspect-ratio:1;border-radius:20px;border:0;cursor:pointer;opacity:.36;transition:opacity .15s,transform .15s,box-shadow .15s;box-shadow:inset 0 -6px 12px rgba(0,0,0,.25)}
 .pad:disabled{cursor:default}
-.pad.p0{background:#7fe0bf}.pad.p1{background:#f2c4c9}.pad.p2{background:#8fb8ff}.pad.p3{background:#f3d38a}
-.pad.lit{opacity:1;transform:scale(1.04);box-shadow:0 0 28px rgba(255,255,255,.35)}
-.dots{display:flex;gap:8px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ok)}
+.pad.p0{background:var(--red)}.pad.p1{background:#5f8fe0}.pad.p2{background:var(--paper)}.pad.p3{background:var(--gold)}
+.pad.lit{opacity:1;transform:scale(1.04);box-shadow:0 0 30px rgba(255,255,255,.3),inset 0 -6px 12px rgba(0,0,0,.15)}
+.dots{display:flex;gap:8px}.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14)}.dots i.on{background:var(--sig)}
+
 /* réception */
-.load{width:100%;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
-.load i{display:block;height:100%;width:0;background:var(--ok)}
-.load.go i{animation:fill 2.4s ease-in-out forwards}
+.tele{width:100%;background:var(--grain),#f4ecd8;color:#3b3427;font:500 13px/1.6 "IBM Plex Mono",monospace;letter-spacing:.06em;padding:12px 14px;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:left}
+.load{height:3px;background:rgba(59,52,39,.15);margin-top:8px;overflow:hidden}
+.load i{display:block;height:100%;width:0;background:var(--red)}
+.load.go i{animation:fill 2.2s ease-in-out forwards}
 @keyframes fill{to{width:100%}}
-.frag{width:min(70%,260px);aspect-ratio:1;border-radius:12px;background-size:cover;border:1px solid rgba(127,224,191,.5);opacity:0;transform:scale(.94);transition:opacity 1s,transform 1s}
-.frag.show{opacity:1;transform:none}
+.big{position:relative;width:min(64%,250px);margin:8px auto 0;opacity:0;transform:translateY(10px) rotate(-2deg);transition:opacity .9s,transform .9s}
+.big.show{opacity:1;transform:rotate(-2deg)}
+.big .stamp{--r:6px;padding:11px}
+.big .pm{position:absolute;width:64%;right:-22%;top:-14%;color:rgba(29,36,66,.66);mix-blend-mode:multiply;opacity:0}
+.big.show .pm{animation:thump .45s 1s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes thump{from{opacity:0;transform:scale(1.7) rotate(-6deg)}to{opacity:1;transform:scale(1) rotate(-16deg)}}
+.after{opacity:0;transition:opacity .8s;display:flex;flex-direction:column;gap:12px;align-items:center}
+.after.show{opacity:1}
+
 /* puzzle */
-.board{width:100%;aspect-ratio:4/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
-.pc{border:0;padding:0;border-radius:6px;background-size:400% 300%;cursor:pointer;transition:transform .25s,box-shadow .25s}
-.pc.sel{transform:scale(.92);box-shadow:0 0 0 3px var(--acc)}
-.board.done{gap:0;padding:0;border-color:transparent;transition:gap .9s,padding .9s}
-.board.done .pc{border-radius:0;pointer-events:none}
-/* final */
-.photo{width:100%;border-radius:16px;box-shadow:0 24px 70px rgba(60,40,30,.28);opacity:0;transition:opacity 1.8s}
-.photo.show{opacity:1}
-.fin{width:100%;background:#fbf8f2;border:1px solid #e6ddd0;border-radius:18px;padding:24px 18px;display:flex;flex-direction:column;gap:12px;opacity:0;transition:opacity 1.4s 1.4s}
-.fin.show{opacity:1}
-.fin .small{color:#8a7d70}.fin p{margin:0;color:#5c5047}.fin h2{color:#3d342e;font-style:italic}.fin h3{margin:6px 0 0;font:500 20px Jost,sans-serif;color:#3d342e}
-.modal{position:fixed;inset:0;background:rgba(5,8,12,.86);display:none;place-items:center;padding:24px;z-index:9}
+.jig{width:100%;aspect-ratio:4/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--paper2);border-radius:4px}
+.pc{border:0;padding:0;background-size:400% 300%;cursor:pointer;transition:transform .25s,box-shadow .25s;border-radius:2px}
+.pc.sel{transform:scale(.9);box-shadow:0 0 0 3px var(--red)}
+.jig.done{gap:0;padding:0;transition:gap 1s,padding 1s}
+.jig.done .pc{pointer-events:none;border-radius:0}
+
+/* carte postale */
+.card{width:100%;background:#fffdf9;color:var(--ink);border-radius:4px;box-shadow:0 30px 70px rgba(120,80,60,.28),0 2px 6px rgba(120,80,60,.2);padding:12px;opacity:0;transform:translateY(16px) rotate(-1deg);transition:opacity 1.6s,transform 1.6s}
+.card.show{opacity:1;transform:rotate(-1deg)}
+.card img{display:block;width:100%;border-radius:2px}
+.back{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding:20px 8px 10px;text-align:left}
+.back .msg{border-right:1px solid var(--line);padding-right:18px;display:flex;flex-direction:column;gap:10px}
+.back .msg p{margin:0;color:#4a4f66;font-size:15px}
+.back .addr{display:flex;flex-direction:column;gap:14px;position:relative}
+.back .addr .st{align-self:flex-end;width:74px;position:relative}
+.back .addr .pm{position:absolute;width:88px;left:-34px;top:12px;color:rgba(29,36,66,.6);transform:rotate(-12deg);mix-blend-mode:multiply}
+.lines{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.lines div{border-bottom:1px solid var(--line);font-family:"Instrument Serif",serif;font-style:italic;font-size:22px;line-height:1;padding-bottom:4px}
+@media(max-width:480px){.back{grid-template-columns:1fr}.back .msg{border-right:0;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:16px}}
+.final{opacity:0;transition:opacity 1.2s 1.6s;display:flex;flex-direction:column;gap:8px;align-items:center}
+.final.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(8,12,26,.88);display:none;place-items:center;padding:24px;z-index:9;cursor:zoom-out}
 .modal.on{display:grid}
-.modal div{width:min(80vw,380px);aspect-ratio:1;border-radius:14px;background-size:cover}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.modal .stamp{width:min(78vw,360px);--r:6px;padding:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.big .pm{opacity:1}}
 </style>
 </head>
 <body>
@@ -113,12 +177,19 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 <div id="testbar"></div>
 
 <section class="scr" id="auth">
-  <div class="tag"><span class="dot"></span>Transmission privée — Indice n°02</div>
-  <p class="voice">Il semblerait qu’un petit morceau de notre avenir soit arrivé un peu trop tôt…<br>Mais il n’est pas encore totalement accessible. 🤍</p>
-  <div class="card">
-    <div class="small">Authentification requise</div>
-    <p class="voice">Une date que nous attendons tous les deux.</p>
-    <div class="code six" id="acode"></div>
+  <div class="eyebrow"><svg viewBox="0 0 22 14"><rect x=".5" y=".5" width="21" height="13" rx="1.5" fill="none" stroke="currentColor"/><path d="m1 1.5 10 7 10-7" fill="none" stroke="currentColor"/></svg>Transmission privée · Indice n°02</div>
+  <p class="lede" style="color:#dfe3ef">Il semblerait qu’un petit morceau de notre avenir soit arrivé un peu trop tôt…<br>Mais il n’est pas encore totalement accessible. 🤍</p>
+  <div class="paper airmail env">
+    <div class="top">
+      <span class="label">PAR AVION<b>PRIORITAIRE</b></span>
+      <div class="seal" id="seal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></div>
+    </div>
+    <div class="to"><small>Destinataire exclusive</small>Rahma</div>
+    <div class="rule"></div>
+    <div>
+      <div class="serif it" style="font-size:22px;line-height:1.2;text-align:center;margin-bottom:14px">Une date que nous attendons tous les deux.</div>
+      <div class="dial" id="acode"></div>
+    </div>
     <div class="err" id="aerr"></div>
   </div>
 </section>
@@ -129,7 +200,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 <section class="scr" id="puz"></section>
 <section class="scr" id="reveal"></section>
 </main>
-<div class="modal" id="modal"><div id="mimg"></div></div>
+<div class="modal" id="modal"><div class="stamp"><i id="mimg"></i></div></div>
 
 <script>
 {
@@ -139,7 +210,7 @@ const CODE = "290527";
 const T = ["2026-12-01T16:02:00Z","2026-12-08T16:02:00Z","2026-12-15T16:02:00Z","2026-12-22T16:02:00Z","2026-12-29T16:02:00Z","2027-01-05T16:02:00Z","2027-01-12T16:02:00Z","2027-01-19T16:02:00Z","2027-01-26T16:02:00Z","2027-02-02T16:02:00Z","2027-02-09T16:02:00Z","2027-02-16T16:02:00Z"];
 const MOD = ["A","B","C","B","A","C","C","A","B","A","C","B"];
 const LV  = [1,1,1,1,2,2,2,2,3,3,3,3];
-const ORDER = [2,9,5,0,11,7,3,8,1,10,6,4]; /* position du fragment livré à chaque transmission */
+const ORDER = [2,9,5,0,11,7,3,8,1,10,6,4];
 const N = T.length;
 const TEST = location.hash === "#essai-mna";
 const KEY = TEST ? "tp02-essai" : "tp02";
@@ -157,18 +228,23 @@ const longDate = i => fmt(i, {weekday:"long", day:"numeric", month:"long"}) + " 
 const nextIdx = () => T.findIndex((t, i) => !isOpen(i));
 const rngFor = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-const ICON = {
-  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
-  sig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="1.6"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>',
-  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>'
-};
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const PLANE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-1.8l-7.5-4.6V4a1.5 1.5 0 0 0-3 0v5.1L3 13.7v1.8l7.5-2.3V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-4.8z"/></svg>';
+const HEART = 'M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z';
+/* oblitération : double cercle, date au centre, ondes à droite */
+const postmark = (top, mid, bot, waves) => `<svg class="pm" viewBox="0 0 ${waves ? 190 : 100} 100" fill="none" stroke="currentColor">
+  <circle cx="50" cy="50" r="44" stroke-width="3"/><circle cx="50" cy="50" r="34" stroke-width="1.4"/>
+  <text x="50" y="40" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="currentColor" stroke="none" letter-spacing="1">${top}</text>
+  <text x="50" y="56" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="14" font-weight="500" fill="currentColor" stroke="none">${mid}</text>
+  <text x="50" y="70" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="currentColor" stroke="none" letter-spacing="1">${bot}</text>
+  ${waves ? [30, 44, 58, 72].map(y => `<path d="M100 ${y}q11-7 22 0t22 0t22 0t22 0" stroke-width="2.4"/>`).join("") : ""}</svg>`;
+const pmFor = (i, waves) => postmark("17H02", fmt(i, {day:"2-digit", month:"2-digit"}).replace("/", "."), fmt(i, {year:"numeric"}), waves);
 
 /* ---------- Fragments ---------- */
 let SQ = PHOTO; const FR = Array(12).fill(PHOTO);
 const img = new Image();
 img.onload = () => {
   try {
-    /* recadrage 4:3 au centre, découpé en 4 x 3 fragments carrés */
     const w = img.naturalWidth, h = img.naturalHeight, sw = Math.min(w, h * 4 / 3), sh = sw * 3 / 4, c = document.createElement("canvas");
     c.width = 1200; c.height = 900; const x = c.getContext("2d");
     x.drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, 1200, 900); SQ = c.toDataURL("image/jpeg", .9);
@@ -181,18 +257,21 @@ img.src = PHOTO;
 
 /* ---------- Mode essai ---------- */
 if (TEST) {
-  $("testbar").innerHTML = '<div class="test"><span>Mode essai : tout est débloqué, rien n’est partagé avec sa progression.</span><button id="rst">Remettre à zéro</button></div>';
+  $("testbar").innerHTML = '<div class="test"><span>Mode essai : tout est débloqué, sa progression n’est pas touchée.</span><button id="rst">Remettre à zéro</button></div>';
   $("rst").addEventListener("click", () => { st = fresh(); save(); boot(); });
 }
 
-/* ---------- Saisie de code réutilisable ---------- */
-function codeBoxes(el, len, onFull) {
-  el.innerHTML = Array.from({length:len}, (_, i) => `<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Chiffre ${i + 1}">`).join("");
+/* ---------- Saisie de code ---------- */
+function codeBoxes(el, len, onFull, groups) {
+  const box = i => `<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Chiffre ${i + 1}">`;
+  el.innerHTML = groups
+    ? groups.map((g, k) => `<div><div class="code">${box(k * 2)}${box(k * 2 + 1)}</div><span>${g}</span></div>`).join("")
+    : `<div class="code">${Array.from({length:len}, (_, i) => box(i)).join("")}</div>`;
   const b = [...el.querySelectorAll("input")];
   const val = () => b.map(x => x.value).join("");
   const clear = () => { b.forEach(x => x.value = ""); b[0].focus(); };
   const fail = () => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); setTimeout(clear, 450); };
-  const test = () => { if (val().length === len) onFull(val(), fail); };
+  const test = () => { if (val().length === len) onFull(val(), fail, b); };
   b.forEach((x, i) => {
     x.addEventListener("input", () => { x.value = x.value.replace(/\D/g, "").slice(-1); if (x.value && i < len - 1) b[i + 1].focus(); test(); });
     x.addEventListener("keydown", e => { if (e.key === "Backspace" && !x.value && i) b[i - 1].focus(); });
@@ -201,43 +280,48 @@ function codeBoxes(el, len, onFull) {
   return b;
 }
 
-/* ---------- Authentification ---------- */
+/* ---------- Enveloppe ---------- */
 let aTries = 0;
 function auth() {
-  show("auth");
-  const b = codeBoxes($("acode"), 6, (v, fail) => {
-    if (v === CODE) { st.auth = true; save(); setTimeout(dash, 500); }
-    else { aTries++; $("aerr").textContent = aTries >= 2 ? "Indice : jour, mois, année… celle où tout commence 🤍" : "Pas tout à fait… réessaie."; fail(); }
-  });
+  show("auth"); $("seal").classList.remove("broken");
+  const b = codeBoxes($("acode"), 6, (v, fail, boxes) => {
+    if (v === CODE) { boxes.forEach(x => { x.classList.add("okd"); x.blur(); }); $("aerr").textContent = ""; $("seal").classList.add("broken"); st.auth = true; save(); setTimeout(dash, 1000); }
+    else { aTries++; $("aerr").textContent = aTries >= 2 ? "Celle où tout commence vraiment… 🤍" : "Pas tout à fait… réessaie."; fail(); }
+  }, ["JJ", "MM", "AA"]);
   setTimeout(() => b[0].focus(), 400);
 }
 
-/* ---------- Tableau de bord ---------- */
+/* ---------- Album ---------- */
 function dash() {
   const nd = st.done.length, nx = nextIdx(), all = nd === N;
-  const tiles = T.map((t, i) => {
-    if (isDone(i)) return `<button class="tile done" data-v="${i}" style="background-image:url('${FR[ORDER[i]]}')" aria-label="Fragment ${i + 1}"><span>${pad(i + 1)}</span></button>`;
-    if (isOpen(i)) return `<button class="tile live" data-g="${i}">${ICON.sig}<b>${pad(i + 1)}</b><small>Nouvelle</small></button>`;
-    return `<div class="tile">${ICON.lock}<b>${pad(i + 1)}</b><small>${fmt(i, {day:"numeric", month:"short"})}</small></div>`;
+  const slots = T.map((t, i) => {
+    const no = `<span class="no">${pad(i + 1)} · ${fmt(i, {day:"numeric", month:"short"})}</span>`;
+    if (isDone(i)) return `<button class="slot got" data-v="${i}" aria-label="Fragment ${i + 1}"><span class="stamp"><i style="background-image:url('${FR[ORDER[i]]}')"></i></span>${pmFor(i)}${no}</button>`;
+    if (isOpen(i)) return `<button class="slot live" data-g="${i}" aria-label="Recevoir la transmission ${i + 1}"><span class="hole">${PLANE}</span><span class="no">${pad(i + 1)} · ouvrir</span></button>`;
+    return `<div class="slot"><span class="hole">${LOCK}</span>${no}</div>`;
   }).join("");
   const arch = st.fin
-    ? `<p class="voice">La transmission est complète.</p><button class="btn" id="fin">Revoir la révélation</button>`
+    ? `<div class="serif it" style="font-size:24px">La carte est arrivée.</div><button class="btn" id="fin">Revoir la carte</button>`
     : all
-    ? `<div class="small">Protocole final</div><h2>Tous les fragments ont été récupérés.</h2><p class="small">Depuis plusieurs semaines, tu récupères des petits morceaux de notre avenir.<br>Il est maintenant temps de les réunir. 🤍</p><button class="btn" id="fin">Reconstruction autorisée</button>`
-    : `<div class="small">Archive finale verrouillée</div><p class="small" style="margin:0">Récupérez les ${N} fragments pour accéder à la reconstruction.</p>`;
+    ? `<div class="mono muted">PROTOCOLE FINAL</div><h2>Tous les fragments sont arrivés.</h2><p class="muted" style="margin:0">Depuis plusieurs semaines, tu récupères des petits morceaux de notre avenir.<br>Il est maintenant temps de les réunir. 🤍</p><button class="btn" id="fin">Reconstruire la carte</button>`
+    : `<div class="mono muted">ARCHIVE FINALE SCELLÉE</div><p class="muted" style="margin:6px 0 0">Les ${N} fragments réunis formeront une carte. Elle s’ouvrira à la dernière transmission.</p>`;
   $("dash").innerHTML = `
-    <div class="tag"><span class="dot"></span>Transmission privée — Indice n°02</div>
-    <h1>Opération 17h02</h1>
-    <div class="small" style="margin-top:-10px">Destinataire exclusive : Rahma 🤍</div>
-    <div class="card">
-      ${nx >= 0 ? `<div class="next"><div class="small">Prochaine transmission · ${longDate(nx)}</div><b id="cd">—</b></div>` : `<div class="small">Toutes les transmissions ont été émises.</div>`}
-      <div class="prog"><span>Fragments récupérés</span><b>${nd} / ${N}</b></div>
-      <div class="bar"><i style="width:${nd / N * 100}%"></i></div>
-      <div class="grid" id="grid">${tiles}</div>
+    <div class="eyebrow">${PLANE.replace("<svg", '<svg style="width:18px;height:18px"')}Transmission privée · Indice n°02</div>
+    <h1>Opération <span class="it">17h02</span></h1>
+    <div class="paper">
+      ${nx >= 0
+        ? `<div class="muted" style="font-size:14px;margin-bottom:12px">Prochaine transmission · <span style="color:var(--ink)">${longDate(nx)}</span></div>
+           <div class="board-dep"><div><b id="cd-d">00</b><span>jours</span></div><div><b id="cd-h">00</b><span>heures</span></div><div><b id="cd-m">00</b><span>min</span></div><div><b id="cd-s">00</b><span>s</span></div></div>`
+        : `<div class="serif it" style="font-size:22px">Toutes les transmissions ont été émises.</div>`}
     </div>
-    <div class="card">${arch}</div>
-    <p class="voice" style="font-size:19px;color:var(--soft)">Chaque mardi, un peu plus proche de la vérité…</p>`;
-  $("grid").addEventListener("click", e => {
+    <div class="paper">
+      <div class="album-h"><span class="serif" style="font-size:24px">Fragments reçus</span><b>${pad(nd)} / ${N}</b></div>
+      <div class="meter"><i style="width:${nd / N * 100}%"></i></div>
+      <div class="album" id="album">${slots}</div>
+    </div>
+    <div class="paper airmail" style="display:flex;flex-direction:column;gap:12px;align-items:center">${arch}</div>
+    <p class="lede" style="color:#9aa3c0;font-size:20px">Chaque mardi, un peu plus proche de la vérité…</p>`;
+  $("album").addEventListener("click", e => {
     const g = e.target.closest("[data-g]"), v = e.target.closest("[data-v]");
     if (g) play(+g.dataset.g);
     if (v) { $("mimg").style.backgroundImage = `url('${FR[ORDER[+v.dataset.v]]}')`; $("modal").classList.add("on"); }
@@ -251,17 +335,17 @@ function tick() {
   const nx = nextIdx();
   if (lastNext !== null && nx !== lastNext && $("dash").classList.contains("on")) { lastNext = nx; return dash(); }
   lastNext = nx;
-  const el = $("cd"); if (!el || nx < 0) return;
+  if (!$("cd-d") || nx < 0) return;
   let s = Math.max(0, Math.floor((Date.parse(T[nx]) - Date.now()) / 1000));
-  const d = Math.floor(s / 86400); s %= 86400;
-  el.textContent = (d ? d + " j " : "") + pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s % 3600 / 60)) + ":" + pad(s % 60);
+  $("cd-d").textContent = pad(Math.floor(s / 86400)); s %= 86400;
+  $("cd-h").textContent = pad(Math.floor(s / 3600)); $("cd-m").textContent = pad(Math.floor(s % 3600 / 60)); $("cd-s").textContent = pad(s % 60);
 }
 setInterval(tick, 1000);
 
 /* ---------- Lancer une transmission ---------- */
 let stopGame = () => {};
 const INTRO = {
-  A:["Calibration du signal","Signal instable… rétablissez la fréquence.","Superpose ton onde à la trace pointillée."],
+  A:["Calibration","Signal instable… rétablissez la fréquence.","Superpose ton onde à la trace pointillée."],
   B:["Synchronisation","Le canal attend une séquence.","Retiens l’ordre des signaux, puis reproduis-le."],
   C:["Correction chromatique","Les couleurs de la transmission sont décalées.","Réaligne les couches jusqu’à retrouver une image nette."]
 };
@@ -269,10 +353,10 @@ function play(i) {
   stopGame();
   const m = MOD[i], [name, line, help] = INTRO[m];
   $("game").innerHTML = `
-    <div class="tag"><span class="dot"></span>Transmission ${pad(i + 1)} / ${pad(N)} · ${name}</div>
-    <h2>${line}</h2><div class="small" style="margin-top:-8px">${help}</div>
-    <div class="card" id="arena"></div>
-    <button class="btn ghost" id="back">Revenir au tableau de bord</button>`;
+    <div class="eyebrow">Transmission ${pad(i + 1)} sur ${N}</div>
+    <h2>${line}</h2><div class="small" style="margin-top:-10px">${help}</div>
+    <div class="rcv"><div class="plate"><span><i></i>${name.toUpperCase()}</span><span>${pad(i + 1)}/${N}</span></div><div id="arena" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:16px"></div></div>
+    <button class="btn ghost" id="back">Revenir à l’album</button>`;
   $("back").addEventListener("click", () => { stopGame(); dash(); });
   show("game");
   const win = () => { stopGame(); if (!isDone(i)) { st.done.push(i); save(); } got(i); };
@@ -305,7 +389,7 @@ function gameA(root, r, lv, win) {
     const noise = e > 1 ? Math.min(1, (e - 1) / 8) * H * .2 : 0;
     const path = (f, a, p, nz) => { let d = ""; for (let x = 0; x <= W; x += 4) { const y = H / 2 - Math.sin(x / W * 6.283 * f + p + t / 500) * a * H * .42 + (Math.random() - .5) * 2 * nz; d += (x ? "L" : "M") + x + " " + y.toFixed(1); } return d; };
     wv.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    wv.innerHTML = `<path d="${path(tgt.f, tgt.a, tgt.p, 0)}" fill="none" stroke="#f2c4c9" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 6"/><path d="${path(val("f"), val("a"), val("p"), noise)}" fill="none" stroke="${e <= 1 ? "#7fe0bf" : "#b7c0d4"}" stroke-width="2" stroke-linejoin="round"/>`;
+    wv.innerHTML = `<path d="${path(tgt.f, tgt.a, tgt.p, 0)}" fill="none" stroke="#ff9a8b" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 6"/><path d="${path(val("f"), val("a"), val("p"), noise)}" fill="none" stroke="${e <= 1 ? "#f2d48a" : "#c7cee3"}" stroke-width="2" stroke-linejoin="round"/>`;
     lock = e <= 1 ? Math.min(1, lock + dt / 1100) : Math.max(0, lock - dt / 500);
     $("lk").style.width = lock * 100 + "%";
     if (lock >= 1 && !won) { won = true; $("okA").textContent = "Fréquence restaurée."; root.querySelectorAll("input").forEach(x => x.disabled = true); setTimeout(win, 1100); }
@@ -374,71 +458,79 @@ function gameC(root, r, lv, win) {
   root.addEventListener("input", upd); upd();
 }
 
+
 /* ---------- Réception du fragment ---------- */
 function got(i) {
   const rem = N - st.done.length, nx = nextIdx();
   $("got").innerHTML = `
-    <div class="tag"><span class="dot"></span>Transmission ${pad(i + 1)} / ${pad(N)}</div>
-    <div class="card">
-      <div class="small" id="rx">Réception du fragment…</div>
-      <div class="load" id="ld"><i></i></div>
-      <div class="frag" id="fg" style="background-image:url('${FR[ORDER[i]]}')"></div>
-      <div id="after" style="opacity:0;transition:opacity .8s;display:flex;flex-direction:column;gap:10px;align-items:center">
-        <h2 style="color:var(--ok)">Fragment récupéré</h2>
-        <div class="small">Fragment sans indication de sa position finale</div>
-        <p class="voice">${rem > 0 ? `Encore ${rem} fragment${rem > 1 ? "s" : ""} avant de découvrir ce que je te réserve 🤍` : "C’était le dernier… tout est prêt. 🤍"}</p>
-        ${rem > 0 && nx >= 0 ? `<div class="small">Prochaine transmission : ${longDate(nx)}</div>` : ""}
-        <button class="btn" id="home">${rem > 0 ? "Retour au tableau de bord" : "Ouvrir l’archive finale"}</button>
-      </div>
+    <div class="tele"><span id="tl">TRANSMISSION ${pad(i + 1)} EN COURS DE RÉCEPTION…</span><div class="load" id="ld"><i></i></div></div>
+    <div class="big" id="bg"><span class="stamp"><i style="background-image:url('${FR[ORDER[i]]}')"></i></span>${pmFor(i, true)}</div>
+    <div class="after" id="af">
+      <h2>Fragment reçu</h2>
+      <div class="small">Sa place dans l’image reste un secret, pour l’instant.</div>
+      <p class="lede">${rem > 0 ? `Encore ${rem} fragment${rem > 1 ? "s" : ""} avant de découvrir ce que je te réserve 🤍` : "C’était le dernier… tout est prêt. 🤍"}</p>
+      ${rem > 0 && nx >= 0 ? `<div class="small">Prochaine transmission · ${longDate(nx)}</div>` : ""}
+      <button class="btn" id="home">${rem > 0 ? "Ranger dans l’album" : "Ouvrir l’archive finale"}</button>
     </div>`;
   show("got");
   requestAnimationFrame(() => $("ld").classList.add("go"));
-  setTimeout(() => { $("rx").textContent = "Réception terminée."; $("fg").classList.add("show"); $("after").style.opacity = 1; }, 2600);
+  setTimeout(() => { $("tl").textContent = `TRANSMISSION ${pad(i + 1)} REÇUE — STOP — FRAGMENT AUTHENTIFIÉ — STOP`; $("bg").classList.add("show"); }, 2300);
+  setTimeout(() => $("af").classList.add("show"), 3300);
   $("home").addEventListener("click", dash);
 }
 
 /* ---------- Puzzle final ---------- */
 function puzzle() {
   $("puz").innerHTML = `
-    <div class="tag"><span class="dot"></span>Protocole final</div>
-    <p class="voice">Transmission récupérée…<br>Mais les fragments sont dans le désordre.<br>Remettez-les à leur place pour révéler l’indice.</p>
-    <div class="board" id="board"></div>
+    <div class="eyebrow">Protocole final</div>
+    <p class="lede">Transmission récupérée…<br>Mais les fragments sont dans le désordre.<br>Remettez-les à leur place pour révéler l’indice.</p>
+    <div class="paper" style="padding:10px"><div class="jig" id="jig"></div></div>
     <div class="small">Touche deux fragments pour les échanger.</div>`;
   show("puz");
-  const board = $("board"); let o, sel = null;
+  const jig = $("jig"); let o, sel = null;
   do { o = [...Array(12).keys()].sort(() => Math.random() - .5); } while (o.filter((v, k) => v === k).length > 1);
-  const draw = () => board.innerHTML = o.map((p, k) => `<button class="pc${sel === k ? " sel" : ""}" data-k="${k}" aria-label="Fragment" style="background-image:url('${SQ}');background-position:${(p % 4) * 100 / 3}% ${Math.floor(p / 4) * 50}%"></button>`).join("");
+  const draw = () => jig.innerHTML = o.map((p, k) => `<button class="pc${sel === k ? " sel" : ""}" data-k="${k}" aria-label="Fragment" style="background-image:url('${SQ}');background-position:${(p % 4) * 100 / 3}% ${Math.floor(p / 4) * 50}%"></button>`).join("");
   draw();
-  board.addEventListener("click", e => {
-    const b = e.target.closest(".pc"); if (!b || board.classList.contains("done")) return;
+  jig.addEventListener("click", e => {
+    const b = e.target.closest(".pc"); if (!b || jig.classList.contains("done")) return;
     const k = +b.dataset.k;
     if (sel === null) sel = k; else if (sel === k) sel = null; else { [o[sel], o[k]] = [o[k], o[sel]]; sel = null; }
     draw();
-    if (o.every((v, j) => v === j)) { board.classList.add("done"); st.fin = true; save(); setTimeout(reveal, 1500); }
+    if (o.every((v, j) => v === j)) { jig.classList.add("done"); st.fin = true; save(); setTimeout(reveal, 1600); }
   });
 }
 
-/* ---------- Révélation ---------- */
+/* ---------- Carte postale ---------- */
 function reveal() {
-  document.body.classList.add("cream");
+  document.body.classList.add("dawn");
   $("reveal").innerHTML = `
-    <img class="photo" id="ph" alt="Indice n°02">
-    <div class="fin" id="fn">
-      <div class="small">Transmission terminée</div>
-      <h2>Un souvenir qui n’existe pas encore.</h2>
-      <p>Un jour, cette image ne sera plus simplement une photographie sur ton téléphone.<br>Elle fera partie de nos souvenirs.</p>
-      <h3>Indice n°02</h3>
-      <p>Alors… toujours aussi sûre de ta première piste ? 😉</p>
-      <p style="font-size:22px">🤍</p>
+    <div class="mono" style="color:#8a7b6c">TRANSMISSION TERMINÉE</div>
+    <div class="card" id="cd">
+      <img id="ph" alt="Indice n°02">
+      <div class="back">
+        <div class="msg">
+          <h2 class="it" style="font-size:28px">Un souvenir qui n’existe pas encore.</h2>
+          <p>Un jour, cette image ne sera plus simplement une photographie sur ton téléphone.</p>
+          <p>Elle fera partie de nos souvenirs.</p>
+        </div>
+        <div class="addr">
+          <div class="st"><span class="stamp" style="--r:4px;padding:7px"><i style="background:var(--red);display:grid;place-items:center"><svg viewBox="0 0 24 24" width="34" height="34" fill="#fff" opacity=".92"><path d="${HEART}"/></svg></i></span>${postmark("17H02", "16.02", "2027", false)}</div>
+          <div class="lines"><div>Rahma</div><div style="font-size:18px">Notre prochaine adresse</div><div style="font-size:18px;color:var(--mute)">à suivre…</div></div>
+        </div>
+      </div>
     </div>
-    <button class="btn ghost" id="bk" style="color:#8a7d70;border-color:#e0d6c8">Revenir au tableau de bord</button>`;
+    <div class="final" id="fz">
+      <h2>Indice n°02</h2>
+      <p class="lede">Alors… toujours aussi sûre de ta première piste ? 😉</p>
+    </div>
+    <button class="btn ghost" id="bk" style="color:#8a7b6c">Revenir à l’album</button>`;
   $("ph").src = PHOTO;
   show("reveal");
-  setTimeout(() => { $("ph").classList.add("show"); $("fn").classList.add("show"); }, 150);
-  $("bk").addEventListener("click", () => { document.body.classList.remove("cream"); dash(); });
+  setTimeout(() => { $("cd").classList.add("show"); $("fz").classList.add("show"); }, 150);
+  $("bk").addEventListener("click", () => { document.body.classList.remove("dawn"); dash(); });
 }
 
-function boot() { document.body.classList.remove("cream"); st.auth ? dash() : auth(); }
+function boot() { document.body.classList.remove("dawn"); st.auth ? dash() : auth(); }
 boot();
 }
 </script>
