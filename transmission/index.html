@@ -186,6 +186,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .kb div{display:flex;gap:4px;justify-content:center}
 .kb button{flex:1;max-width:34px;height:44px;border:0;border-radius:6px;background:#3a4670;color:#e8ebf4;font:600 14px "Instrument Sans",sans-serif;cursor:pointer;padding:0}
 .kb button.w2{max-width:none;flex:1.9;font-size:12px}
+.chrono{width:100%;max-width:320px;display:flex;align-items:center;gap:12px}.chrono b{font:500 22px "IBM Plex Mono",monospace;color:#f3e9cf;min-width:64px;text-align:left;font-variant-numeric:tabular-nums}.chrono .bar{flex:1}
+.ori-model{width:120px;padding:12px;border-radius:12px;background:#0b1126;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+.ori{width:100%;max-width:330px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ori button{aspect-ratio:1;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#0f1730;cursor:pointer;padding:10px}
+.ori svg,.ori-model svg{width:100%;display:block}.ori-model rect{fill:var(--sig)}.ori rect{fill:var(--paper)}
 /* réception */
 
 .tele{width:100%;background:var(--grain),#f4ecd8;color:#3b3427;font:500 13px/1.6 "IBM Plex Mono",monospace;letter-spacing:.06em;padding:12px 14px;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:left}
@@ -364,7 +369,7 @@ function dash() {
     : `<div class="mono muted">ARCHIVE FINALE SCELLÉE</div><p class="muted" style="margin:6px 0 0">Les ${N} fragments réunis formeront une carte. Elle s’ouvrira à la dernière transmission.</p>`;
   $("dash").innerHTML = `
     <div class="eyebrow">${PLANE.replace("<svg", '<svg style="width:18px;height:18px"')}Transmission privée · Indice n°02</div>
-    <h1>Opération <span class="it">17h02</span></h1>
+    <h1>17<span class="it">.</span>02<span class="it">.</span>2026</h1>
     <div class="paper">
       ${nx >= 0
         ? `<div class="muted" style="font-size:14px;margin-bottom:12px">Prochaine transmission · <span style="color:var(--ink)">${longDate(nx)}</span></div>
@@ -410,9 +415,9 @@ const INTRO = {
   I:["Balise","Une balise émet quelque part sur la grille.","Chaque relevé te dit si tu chauffes."],
   E:["Relais","La liaison est coupée.","Tourne les relais pour rétablir le circuit."],
   C:["Correction chromatique","Les couleurs de la transmission sont décalées.","Réaligne les couches jusqu’à retrouver une image nette."],
-  P:["Balayage","Les fréquences doivent être balayées une à une.","De 1 à 16, dans l’ordre."],
+  P:["Balayage","Les fréquences doivent être balayées une à une.","De 1 à 16, dans l’ordre, en moins de 20 secondes."],
   M:["Itinéraire","Le signal s’est perdu en route.","Guide-le jusqu’à son destinataire."],
-  S:["Dégradé","Les teintes de l’image se sont mélangées.","Reforme le dégradé d’origine."],
+  S:["Orientation","Des pièces de la transmission ont pivoté.","Trois fois, retrouve la bonne pièce."],
   H:["Voyants","Le tableau de contrôle s’est éteint.","Rallume tous les voyants."],
   O:["Deux clichés","Deux images sont arrivées. L’une a été altérée.","Repère ce qui a changé."],
   N:["Coffre","Ce fragment est gardé dans un coffre.","Trouve les trois chiffres de la combinaison."],
@@ -673,14 +678,29 @@ function gE(root, r, win) {
 
 /* P — Balayage (1 à 16 dans l'ordre) */
 function gP(root, r, win) {
-  const nums = shuf([...Array(16).keys()].map(k => k + 1), r);
-  root.innerHTML = `<div class="small" id="pm">Touche les nombres de 1 à 16, dans l’ordre. Prochain : <b>1</b></div>
-    <div class="sch" id="pg">${nums.map(v => `<button data-v="${v}">${v}</button>`).join("")}</div><div class="ok"></div>`;
-  let next = 1; stopGame = () => {};
+  const LIM = 20;
+  root.innerHTML = `<div class="small" id="pm">Touche les nombres de 1 à 16, dans l’ordre, en moins de ${LIM} secondes. Le chrono part au premier nombre.</div>
+    <div class="chrono"><b id="pt">${LIM},0</b><div class="bar"><i id="pb" style="width:100%"></i></div></div>
+    <div class="sch" id="pg"></div><div class="ok"></div>`;
+  let next, t0, tm, won = false;
+  const deal = () => {
+    next = 1; t0 = null; clearInterval(tm);
+    $("pg").innerHTML = shuf([...Array(16).keys()].map(k => k + 1), r).map(v => `<button data-v="${v}">${v}</button>`).join("");
+    $("pt").textContent = LIM + ",0"; $("pb").style.width = "100%";
+  };
+  const tick = () => {
+    const left = Math.max(0, LIM - (Date.now() - t0) / 1000);
+    $("pt").textContent = left.toFixed(1).replace(".", ","); $("pb").style.width = left / LIM * 100 + "%";
+    if (left <= 0) { clearInterval(tm); $("pm").textContent = "Temps écoulé… les fréquences ont été redistribuées. Recommence."; nudge($("pg")); setTimeout(deal, 700); }
+  };
+  stopGame = () => clearInterval(tm);
+  deal();
   $("pg").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b || b.classList.contains("hit")) return;
-    if (+b.dataset.v === next) { b.classList.add("hit"); next++; $("pm").innerHTML = next > 16 ? "Balayage terminé." : `Touche les nombres de 1 à 16, dans l’ordre. Prochain : <b>${next}</b>`; if (next > 16) finish(root, "Toutes les fréquences ont été balayées.", win); }
-    else nudge(b);
+    const b = e.target.closest("button"); if (!b || won || b.classList.contains("hit")) return;
+    if (+b.dataset.v !== next) return nudge(b);
+    if (next === 1) { t0 = Date.now(); tm = setInterval(tick, 100); $("pm").textContent = "C’est parti…"; }
+    b.classList.add("hit"); next++;
+    if (next > 16) { won = true; clearInterval(tm); finish(root, `Balayage terminé en ${((Date.now() - t0) / 1000).toFixed(1).replace(".", ",")} s.`, win); }
   });
 }
 
@@ -710,23 +730,43 @@ function gM(root, r, win) {
   stopGame = () => document.removeEventListener("keydown", key);
 }
 
-/* S — Dégradé */
+/* S — Orientation (rotation, pas miroir) */
 function gS(root, r, win) {
-  const C = 4, R = 3, cor = [[207,63,58],[226,189,107],[43,88,166],[246,241,230]];
-  const colAt = (x, y) => { const u = x / (C - 1), v = y / (R - 1); return cor[0].map((_, k) => Math.round(cor[0][k] * (1 - u) * (1 - v) + cor[1][k] * u * (1 - v) + cor[2][k] * (1 - u) * v + cor[3][k] * u * v)); };
-  const fixed = new Set([0, C - 1, (R - 1) * C, R * C - 1]);
-  const free = [...Array(C * R).keys()].filter(i => !fixed.has(i));
-  let o = [...Array(C * R).keys()], sh;
-  do { sh = shuf(free, r); } while (sh.filter((v, k) => v === free[k]).length > 1);
-  free.forEach((pos, k) => o[pos] = sh[k]);
-  root.innerHTML = `<div class="small">Échange les teintes pour reformer un dégradé parfait. Les coins marqués d’un point ne bougent pas.</div><div class="hue" id="sg"></div><div class="ok"></div>`;
-  let sel = null, won = false; stopGame = () => {};
-  const draw = () => $("sg").innerHTML = o.map((c, i) => { const [R_, G, B] = colAt(c % C, Math.floor(c / C)); return `<button data-i="${i}" class="${fixed.has(i) ? "fx" : ""}${sel === i ? " sel" : ""}" style="background:rgb(${R_},${G},${B})" aria-label="Teinte ${i + 1}"></button>`; }).join("");
-  draw();
-  $("sg").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b || won) return; const i = +b.dataset.i; if (fixed.has(i)) return;
-    if (sel === null) sel = i; else if (sel === i) sel = null; else { [o[sel], o[i]] = [o[i], o[sel]]; sel = null; }
-    draw(); if (o.every((v, k) => v === k)) { won = true; finish(root, "Dégradé rétabli.", win); }
+  const norm = c => { const mx = Math.min(...c.map(p => p[0])), my = Math.min(...c.map(p => p[1])); return c.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
+  const key = c => JSON.stringify(norm(c));
+  const rot = c => c.map(([x, y]) => [-y, x]), mir = c => c.map(([x, y]) => [-x, y]);
+  const rots = c => { const o = [c]; for (let i = 0; i < 3; i++) o.push(rot(o[o.length - 1])); return o; };
+  const make = () => {
+    for (;;) {
+      const cells = [[0, 0]];
+      while (cells.length < 6) { const [x, y] = cells[Math.floor(r() * cells.length)], d = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(r() * 4)], n = [x + d[0], y + d[1]]; if (!cells.some(p => p[0] === n[0] && p[1] === n[1])) cells.push(n); }
+      const R = rots(cells).map(key), M = rots(mir(cells)).map(key);
+      if (new Set(R).size === 4 && M.every(k => !R.includes(k))) return cells;
+    }
+  };
+  const draw = (c, cls) => { const n = norm(c), W = Math.max(...n.map(p => p[0])) + 1, H = Math.max(...n.map(p => p[1])) + 1, S = Math.max(W, H);
+    return `<svg viewBox="-0.3 -0.3 ${S + .6} ${S + .6}" class="${cls}"><g transform="translate(${(S - W) / 2} ${(S - H) / 2})">${n.map(([x, y]) => `<rect x="${x + .05}" y="${y + .05}" width=".9" height=".9" rx=".12"/>`).join("")}</g></svg>`; };
+  let score = 0;
+  root.innerHTML = `<div class="small">Une seule de ces pièces est la même forme, simplement tournée. Les autres ont été retournées comme dans un miroir.</div>
+    <div class="ori-model" id="sm"></div><div class="ori" id="so"></div><div class="dots" id="sd"><i></i><i></i><i></i></div><div class="small" id="sx">&nbsp;</div><div class="ok"></div>`;
+  let good = 0;
+  const round = () => {
+    const c = make(), R = rots(c), M = rots(mir(c));
+    const right = R[1 + Math.floor(r() * 3)];
+    const opts = shuf([{c:right, ok:true}, ...shuf(M, r).slice(0, 3).map(m => ({c:m, ok:false}))], r);
+    good = opts.findIndex(o => o.ok);
+    $("sm").innerHTML = draw(c, "model");
+    $("so").innerHTML = opts.map((o, i) => `<button data-i="${i}" aria-label="Pièce ${i + 1}">${draw(o.c, "opt")}</button>`).join("");
+  };
+  stopGame = () => {};
+  round();
+  $("so").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || score >= 3) return;
+    if (+b.dataset.i === good) {
+      score++; root.querySelectorAll("#sd i").forEach((d, k) => d.classList.toggle("on", k < score));
+      if (score === 3) return finish(root, "Orientation rétablie.", win);
+      $("sx").textContent = "Exact. Pièce suivante…"; round();
+    } else { nudge(b); $("sx").textContent = "Celle-là a été retournée… regarde bien."; }
   });
 }
 
@@ -817,29 +857,30 @@ function gU(root, r, win) {
 
 /* K — Mot de passe (RAHMA) */
 function gK(root, r, win) {
-  const W = "RAHMA", rows = 6;
+  const W = "CAFE", L = W.length, rows = 6;
   const KB = ["AZERTYUIOP", "QSDFGHJKLM", "<WXCVBN>"];
-  root.innerHTML = `<div class="small" id="km">Cinq lettres. Le mot que je préfère au monde.</div>
-    <div class="wd" id="kg">${Array.from({length:rows * 5}, () => "<i></i>").join("")}</div>
+  root.innerHTML = `<div class="small" id="km">Quatre lettres. Notre péché mignon.</div>
+    <div class="small" style="font-size:13px;margin-top:-8px">Doré : bonne lettre, bien placée · Bleu : bonne lettre, mal placée</div>
+    <div class="wd" id="kg" style="grid-template-columns:repeat(${L},48px)">${Array.from({length:rows * L}, () => "<i></i>").join("")}</div>
     <div class="kb" id="kk">${KB.map(l => `<div>${[...l].map(c => c === "<" ? '<button data-c="DEL" class="w2">Effacer</button>' : c === ">" ? '<button data-c="OK" class="w2">Valider</button>' : `<button data-c="${c}">${c}</button>`).join("")}</div>`).join("")}</div><div class="ok"></div>`;
   let row = 0, cur = "", won = false; const cells = [...$("kg").children];
-  const draw = () => { for (let k = 0; k < 5; k++) cells[row * 5 + k].textContent = cur[k] || ""; };
-  const score = g => { const res = Array(5).fill("x"), left = {}; [...W].forEach((c, k) => { if (g[k] === c) res[k] = "g"; else left[c] = (left[c] || 0) + 1; }); [...g].forEach((c, k) => { if (res[k] !== "g" && left[c]) { res[k] = "y"; left[c]--; } }); return res; };
+  const draw = () => { for (let k = 0; k < L; k++) cells[row * L + k].textContent = cur[k] || ""; };
+  const score = g => { const res = Array(L).fill("x"), left = {}; [...W].forEach((c, k) => { if (g[k] === c) res[k] = "g"; else left[c] = (left[c] || 0) + 1; }); [...g].forEach((c, k) => { if (res[k] !== "g" && left[c]) { res[k] = "y"; left[c]--; } }); return res; };
   const keyState = {};
   const press = c => {
     if (won) return;
     if (c === "DEL") { cur = cur.slice(0, -1); return draw(); }
     if (c === "OK") {
-      if (cur.length < 5) return nudge($("kg"));
+      if (cur.length < L) return nudge($("kg"));
       const s = score(cur);
-      s.forEach((v, k) => { cells[row * 5 + k].className = v; const L = cur[k], rank = {x:0, y:1, g:2}; if (!(L in keyState) || rank[v] > rank[keyState[L]]) keyState[L] = v; });
+      s.forEach((v, k) => { cells[row * L + k].className = v; const ch = cur[k], rank = {x:0, y:1, g:2}; if (!(ch in keyState) || rank[v] > rank[keyState[ch]]) keyState[ch] = v; });
       $("kk").querySelectorAll("button[data-c]").forEach(b => { const v = keyState[b.dataset.c]; if (v) b.className = (b.classList.contains("w2") ? "w2 " : "") + v; });
-      if (cur === W) { won = true; return finish(root, "RAHMA… évidemment. 🤍", win); }
+      if (cur === W) { won = true; return finish(root, "CAFÉ… notre péché mignon. ☕🤍", win); }
       row++; cur = "";
-      if (row === rows) setTimeout(() => { row = 0; cells.forEach(c => { c.textContent = ""; c.className = ""; }); $("km").textContent = "Nouvel essai. Indice : c’est un prénom… le plus beau."; }, 900);
+      if (row === rows) setTimeout(() => { row = 0; cells.forEach(c => { c.textContent = ""; c.className = ""; }); $("km").textContent = "Nouvel essai. Indice : on le partage souvent… bien chaud."; }, 900);
       return;
     }
-    if (cur.length < 5) { cur += c; draw(); }
+    if (cur.length < L) { cur += c; draw(); }
   };
   $("kk").addEventListener("click", e => { const b = e.target.closest("button"); if (b) press(b.dataset.c); });
   const key = e => { if (e.key === "Enter") press("OK"); else if (e.key === "Backspace") press("DEL"); else if (/^[a-z]$/i.test(e.key)) press(e.key.toUpperCase()); };
